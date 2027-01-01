@@ -1,0 +1,51 @@
+name: Deploy
+
+on:
+  push:
+    branches: [develop]
+
+jobs:
+  determine-script:
+    runs-on: ubuntu-latest
+    outputs:
+      script-file: ${{ steps.pick.outputs.script-file }}
+    steps:
+      - name: Determine deploy script from commit message
+        id: pick
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          MSG="$(echo "$COMMIT_MSG" | tr '[:upper:]' '[:lower:]')"
+          if [[ "$MSG" == *"migrate_restart"* ]]; then
+            SCRIPT="migrate_and_restart.sh"
+          elif [[ "$MSG" == *"migrate"* ]]; then
+            SCRIPT="migrate.sh"
+          elif [[ "$MSG" == *"restart"* ]]; then
+            SCRIPT="restart.sh"
+          else
+            echo "::error::Commit message must include 'migrate_restart', 'migrate', or 'restart'. Got: $COMMIT_MSG"
+            exit 1
+          fi
+          echo "script-file=$SCRIPT" >> "$GITHUB_OUTPUT"
+          echo "Selected script: $SCRIPT"
+
+  deploy:
+    needs: determine-script
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Run deploy script via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            bash ~/scripts/${{ needs.determine-script.outputs.script-file }}
+
+      - name: Write job summary
+        env:
+          SCRIPT: ${{ needs.determine-script.outputs.script-file }}
+          SERVER: ${{ secrets.SERVER_IP }}
+        run: |
+          echo "Deployed $SCRIPT to $SERVER" >> "$GITHUB_STEP_SUMMARY"
