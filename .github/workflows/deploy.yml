@@ -43,9 +43,4 @@ jobs:
           script: |
             bash ~/scripts/${{ needs.determine-script.outputs.script-file }}
 
-      - name: Write job summary
-        env:
-          SCRIPT: ${{ needs.determine-script.outputs.script-file }}
-          SERVER: ${{ secrets.SERVER_IP }}
-        run: |
-          echo "Deployed $SCRIPT to $SERVER" >> "$GITHUB_STEP_SUMMARY"
+      
