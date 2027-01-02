@@ -1,0 +1,26 @@
+name: Semgrep
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  semgrep:
+    name: Semgrep security scan workflow
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install semgrep
+        run: pip install semgrep
+
+      - name: Run semgrep scan
+        run: semgrep scan --config auto
