@@ -11,16 +11,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: checkout code
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
-      - name: Install semgrep
+      - name: Download Semgrep rules
+        run: git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
+
+      - name: Install Semgrep
         run: pip install semgrep
 
-      - name: Run semgrep scan
-        run: semgrep scan --config auto --error
+      - name: Run Semgrep rules
+        run: semgrep scan --config ./frappe-semgrep-rules/rules --error
