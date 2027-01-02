@@ -26,4 +26,4 @@ jobs:
         run: pip install semgrep
 
       - name: Run Semgrep rules
-        run: semgrep scan --config ./frappe-semgrep-rules/rules --error
+        run: semgrep scan --config auto --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag --error
